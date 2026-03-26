@@ -1,0 +1,112 @@
+import numpy as np
+
+def sigmoid(x):
+  return 1/(1+np.exp(-x))
+
+def derv_sigmoid(x):
+  fx=sigmoid(x)
+  return fx*(1-fx)
+
+def derivative_of_sigmoid(fx):
+  return fx*(1-fx)
+
+def mse_loss(y_true, y_pred):#mean square error
+  # y_true and y_pred are numpy arrays of the same length.
+  return ((y_true - y_pred) ** 2).mean()
+
+class Neuron:
+  def __init__(self,weights,bias):
+    self.weights=weights
+    self.bias=bias
+
+  def dot_product(self,inputs):
+    total=np.dot(self.weights,inputs)+self.bias
+    return sigmoid(total)
+
+class Neural_Network:
+  def __init__(self):
+    weights= np.random.normal(size=6)
+    bias=np.random.normal(size=3)
+
+    self.n1=Neuron(weights[:2],bias[0])
+    self.n2=Neuron(weights[2:4],bias[1])
+    self.out=Neuron(weights[4:],bias[2])
+
+  def feedforward(self,x):
+    o1=self.n1.dot_product(x)
+    o2=self.n2.dot_product(x)
+    o=self.out.dot_product([o1,o2])
+    return o
+
+  def train(self,in_data,out_data):
+    l_rate=0.1
+    epochs=100
+
+    for epoch in range(epochs):
+      for x,y in zip(in_data,out_data):
+        # Fix NameError: calculate intermediate values in the loop
+        o1 = self.n1.dot_product(x)
+        o2 = self.n2.dot_product(x)
+        o = self.out.dot_product([o1, o2])
+        yp = o
+
+        dl_dyp=-2*(y-yp)
+
+        # n1 output derivatives
+        do1_dw1=x[0]*derivative_of_sigmoid(o1)
+        do1_dw2=x[1]*derivative_of_sigmoid(o1)
+        do1_db=derivative_of_sigmoid(o1)
+
+        # n2 output derivatives
+        do2_dw3=x[0]*derivative_of_sigmoid(o2)
+        do2_dw4=x[1]*derivative_of_sigmoid(o2)
+        do2_db=derivative_of_sigmoid(o2)
+
+        # o output derivatives
+        dyp_dw5=o1*derivative_of_sigmoid(o)
+        dyp_dw6=o2*derivative_of_sigmoid(o)
+        dyp_db=derivative_of_sigmoid(o)
+
+        # Fix NameError: access weights from the neuron objects
+        dyp_do1=self.out.weights[0]*derivative_of_sigmoid(o)
+        dyp_do2=self.out.weights[1]*derivative_of_sigmoid(o)
+
+        # Update weights and bias
+        self.n1.weights[0]-=l_rate*dl_dyp*dyp_do1*do1_dw1
+        self.n1.weights[1]-=l_rate*dl_dyp*dyp_do1*do1_dw2
+        self.n2.weights[0]-=l_rate*dl_dyp*dyp_do2*do2_dw3
+        self.n2.weights[1]-=l_rate*dl_dyp*dyp_do2*do2_dw4
+        self.out.weights[0]-=l_rate*dl_dyp*dyp_dw5
+        self.out.weights[1]-=l_rate*dl_dyp*dyp_dw6
+        self.n1.bias-=l_rate*dl_dyp*dyp_do1*do1_db
+        self.n2.bias-=l_rate*dl_dyp*dyp_do2*do2_db
+        self.out.bias-=l_rate*dl_dyp*dyp_db
+
+      if epoch%10==0:
+        y_predicted=np.apply_along_axis(self.feedforward,1,in_data)
+        loss=mse_loss(out_data,y_predicted)
+        print(f"epoch :{epoch} >>> loss: {loss}")
+in_data = np.array([
+  [-2, -1],  # Alice
+  [25, 6],   # Bob
+  [17, 4],   # Charlie
+  [-15, -6], # Diana
+])
+out_data = np.array([
+  1, # Alice
+  0, # Bob
+  0, # Charlie
+  1, # Diana
+])
+
+
+# Make some predictions
+emily = np.array([-7, -3]) # 128 pounds, 63 inches
+frank = np.array([20, 2])  # 155 pounds, 68 inches
+print("Emily: %.3f" % net.feedforward(emily))
+print("Frank: %.3f" % net.feedforward(frank))
+net=Neural_Network()
+net.train(in_data,out_data)
+
+
+  
